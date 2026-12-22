@@ -1,6 +1,6 @@
 name: CI/CD Agenda Turnos
 
-# Dispara validaciones en push a main y pull requests hacia main
+# Dispara validaciones en push a main y pull requests hacia main semana 8
 on:
   push:
     branches: [main]
