@@ -1,7 +1,20 @@
 services:
   agenda-turnos:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: agenda-turnos-devops
     ports:
       - "8080:80"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/verificacion.html >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

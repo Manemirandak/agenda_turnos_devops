@@ -1,31 +1,103 @@
-name: CI/CD
+name: CI/CD Agenda Turnos
 
+# Dispara validaciones en push a main y pull requests hacia main
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-jobs:
-  validate-and-build:
-    runs-on: ubuntu-latest
+# Principio de mínimo privilegio: solo lectura del repositorio
+permissions:
+  contents: read
 
+# Cancela ejecuciones anteriores de la misma rama/referencia para evitar colisiones
+concurrency:
+  group: agenda-turnos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build imagen y Compose
+    runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
+      - name: Descargar código fuente
         uses: actions/checkout@v4
 
-      - name: Validar archivos de la aplicación
+      - name: Validar configuración de Docker Compose
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Construir imagen Docker
+        run: docker build -t agenda-turnos-devops:${{ github.sha }} -f Dockerfile .
+
+  test:
+    name: Test archivos y verificacion.html
+    needs: build # Impide probar si la construcción falló
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Validar archivos mínimos y contenido base
         run: |
           test -f src/index.html
           test -f src/styles.css
           test -f src/verificacion.html
+          grep -qi "Agenda Turnos" src/index.html
+          grep -qi "especialidades" src/index.html
+          grep -qi "no funcional" src/index.html
 
-      - name: Construir imagen Docker
-        run: docker build -t agenda-turnos-devops:${{ github.sha }} .
-
-      - name: Verificar contenedor
+      - name: Levantar contenedor y comprobar verificacion.html
         run: |
-          docker run -d --name agenda-turnos agenda-turnos-devops:${{ github.sha }}
-          sleep 2
-          curl --fail http://localhost:8080
-          docker stop agenda-turnos
+          docker run -d --name agenda-turnos-test -p 8080:80 agenda-turnos-devops:${{ github.sha }}
+          for i in $(seq 1 12); do
+            if curl -fsS http://localhost:8080/verificacion.html | grep -qi "ok\|verific"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs agenda-turnos-test || true
+          exit 1
+
+      - name: Limpiar contenedor de prueba
+        if: always()
+        run: docker rm -f agenda-turnos-test || true
+
+  deploy:
+    name: Deploy simulado en desarrollo (main)
+    needs: [build, test] # Solo avanza si build y test pasaron
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Preparar carpeta de evidencias
+        run: mkdir -p evidencias
+
+      - name: Desplegar con Docker Compose
+        run: docker compose up -d --build
+
+      - name: Verificar estado y ruta verificacion.html
+        run: |
+          docker compose ps > evidencias/compose-ps.txt
+          curl -fsS http://localhost:8080/verificacion.html > evidencias/verificacion.html
+
+      - name: Capturar logs y métricas
+        if: always()
+        run: |
+          docker compose logs --no-color > evidencias/logs.txt || true
+          docker stats --no-stream > evidencias/stats.txt || true
+
+      - name: Publicar artefacto de evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-agenda-turnos-${{ github.run_number }}
+          path: evidencias/
+          retention-days: 14
+
+      - name: Limpiar entorno simulado
+        if: always()
+        run: docker compose down -v

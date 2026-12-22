@@ -1,44 +1,63 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agenda de turnos</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Turnos — Portal Ambulatorio</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="container">
-    <header class="hero">
-      <p class="eyebrow">Agenda Turnos DevOps</p>
-      <h1>Reserva tu turno</h1>
-      <p>Selecciona una fecha y un horario disponible para gestionar tu atenci�n.</p>
-    </header>
+    <main class="container">
+        <header class="hero">
+            <p class="eyebrow">Agenda Turnos · Red Ambulatoria</p>
+            <h1>Información y solicitud de horas médicas</h1>
+            <p>Consulta especialidades, horarios disponibles simulados y el estado general del servicio.</p>
+            <p class="status-badge">Estado general del servicio: Operativo (entorno local) · <a href="verificacion.html">verificacion.html</a></p>
+        </header>
 
-    <section class="card" aria-labelledby="form-title">
-      <h2 id="form-title">Nuevo turno</h2>
-      <form action="verificacion.html" method="get">
-        <label for="nombre">Nombre completo</label>
-        <input id="nombre" name="nombre" type="text" required>
+        <section class="card" aria-labelledby="esp-title">
+            <h2 id="esp-title">Especialidades y horarios disponibles (simulados)</h2>
+            <ul>
+                <li><strong>Medicina General:</strong> Lun–Vie 08:30, 10:00, 11:30</li>
+                <li><strong>Pediatría:</strong> Mar–Jue 09:00, 10:30, 15:00</li>
+                <li><strong>Kinesiología:</strong> Lun–Vie 14:00, 15:30, 17:00</li>
+            </ul>
+        </section>
 
-        <label for="email">Correo electr�nico</label>
-        <input id="email" name="email" type="email" required>
+        <section class="card" aria-labelledby="form-title">
+            <h2 id="form-title">Solicitud de hora (formulario no funcional)</h2>
+            <p class="notice">Aviso: este formulario es demostrativo y no funcional; no agenda horas reales ni almacena datos.</p>
+            <form action="verificacion.html" method="get">
+                <label for="nombre">Nombre completo</label>
+                <input id="nombre" name="nombre" type="text" required>
 
-        <label for="fecha">Fecha</label>
-        <input id="fecha" name="fecha" type="date" required>
+                <label for="email">Correo electrónico</label>
+                <input id="email" name="email" type="email" required>
 
-        <label for="hora">Horario</label>
-        <select id="hora" name="hora" required>
-          <option value="">Selecciona un horario</option>
-          <option>09:00</option>
-          <option>10:30</option>
-          <option>12:00</option>
-          <option>15:00</option>
-          <option>16:30</option>
-        </select>
+                <label for="especialidad">Especialidad</label>
+                <select id="especialidad" name="especialidad" required>
+                    <option value="">Selecciona una especialidad</option>
+                    <option>Medicina General</option>
+                    <option>Pediatría</option>
+                    <option>Kinesiología</option>
+                </select>
 
-        <button type="submit">Confirmar turno</button>
-      </form>
-    </section>
-  </main>
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" required>
+
+                <label for="hora">Horario</label>
+                <select id="hora" name="hora" required>
+                    <option value="">Selecciona un horario</option>
+                    <option>09:00</option>
+                    <option>10:30</option>
+                    <option>12:00</option>
+                    <option>15:00</option>
+                    <option>16:30</option>
+                </select>
+
+                <button type="submit">Simular solicitud de turno</button>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
