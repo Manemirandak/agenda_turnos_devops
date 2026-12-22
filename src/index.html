@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda de turnos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <p class="eyebrow">Agenda Turnos DevOps</p>
+      <h1>Reserva tu turno</h1>
+      <p>Selecciona una fecha y un horario disponible para gestionar tu atención.</p>
+    </header>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Nuevo turno</h2>
+      <form action="verificacion.html" method="get">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" name="nombre" type="text" required>
+
+        <label for="email">Correo electrónico</label>
+        <input id="email" name="email" type="email" required>
+
+        <label for="fecha">Fecha</label>
+        <input id="fecha" name="fecha" type="date" required>
+
+        <label for="hora">Horario</label>
+        <select id="hora" name="hora" required>
+          <option value="">Selecciona un horario</option>
+          <option>09:00</option>
+          <option>10:30</option>
+          <option>12:00</option>
+          <option>15:00</option>
+          <option>16:30</option>
+        </select>
+
+        <button type="submit">Confirmar turno</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

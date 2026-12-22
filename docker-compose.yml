@@ -1,0 +1,7 @@
+services:
+  agenda-turnos:
+    build: .
+    container_name: agenda-turnos-devops
+    ports:
+      - "8080:80"
+    restart: unless-stopped

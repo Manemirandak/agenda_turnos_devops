@@ -1,0 +1,31 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Validar archivos de la aplicación
+        run: |
+          test -f src/index.html
+          test -f src/styles.css
+          test -f src/verificacion.html
+
+      - name: Construir imagen Docker
+        run: docker build -t agenda-turnos-devops:${{ github.sha }} .
+
+      - name: Verificar contenedor
+        run: |
+          docker run -d --name agenda-turnos agenda-turnos-devops:${{ github.sha }}
+          sleep 2
+          curl --fail http://localhost:8080
+          docker stop agenda-turnos
